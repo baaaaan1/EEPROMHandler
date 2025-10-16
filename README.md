@@ -1,15 +1,16 @@
 EEPROMHandler Library
 =====================
 
-EEPROMHandler adalah library sederhana untuk mempermudah penyimpanan dan pembacaan data dari modul EEPROM AT24C256 menggunakan Arduino dan perangkat berbasis I2C lainnya. Library ini mendukung penyimpanan tipe data integer, boolean, dan array, serta dapat diperluas sesuai kebutuhan proyek Anda.
+EEPROMHandler adalah library sederhana untuk mempermudah penyimpanan dan pembacaan data dari semua modul EEPROM seri AT24Cxx (AT24C01 hingga AT24C512, dsb) menggunakan Arduino dan perangkat berbasis I2C lainnya. Library ini mendukung penyimpanan berbagai tipe data seperti integer, long, float, double, char, boolean, string, array, dan byte array, serta dapat diperluas sesuai kebutuhan proyek Anda.
 
 Fitur
 --------
 
-*   Menyimpan dan membaca nilai integer dan boolean ke/dari EEPROM.
-*   Mendukung penyimpanan dan pembacaan array integer.
+*   Menyimpan dan membaca nilai integer, long, float, double, char, boolean, string, array, dan byte array ke/dari EEPROM.
+*   Mendukung validasi dan penulisan ulang nilai default jika data tidak valid.
 *   Mudah digunakan dengan antarmuka yang intuitif.
-*   Kompatibel dengan modul EEPROM berbasis I2C seperti AT24C256.
+*   Kompatibel dengan semua modul EEPROM berbasis I2C seri AT24Cxx (AT24C01, AT24C02, AT24C04, AT24C08, AT24C16, AT24C32, AT24C64, AT24C128, AT24C256, AT24C512, dst).
+*   Mendukung semua board/platform yang kompatibel dengan Arduino dan library Wire/I2C (Arduino UNO, Mega, Nano, Leonardo, ESP8266, ESP32, STM32, Teensy, dsb).
 
 Instalasi
 ------------
@@ -46,7 +47,7 @@ Tambahkan library di bagian awal program Anda:
 #include "EEPROMHandler.h"
 ```
 
-Inisialisasi library dengan alamat EEPROM:
+Inisialisasi library dengan alamat EEPROM (contoh: 0x50 untuk AT24C256):
 
 ```cpp
 EEPROMHandler eeprom(0x50); // 0x50 adalah alamat I2C default
@@ -54,26 +55,36 @@ EEPROMHandler eeprom(0x50); // 0x50 adalah alamat I2C default
 
 ### 2. Menyimpan Data
 
-Gunakan fungsi `saveInt()`, `saveBool()`, atau `saveIntArray()` untuk menyimpan data:
+Gunakan fungsi `saveInt()`, `saveLong()`, `saveFloat()`, `saveDouble()`, `saveChar()`, `saveBool()`, `saveString()`, `saveIntArray()`, atau `saveBytes()` untuk menyimpan data:
 
 ```cpp
 eeprom.saveInt(0, 1234); // Simpan integer 1234 di alamat 0
 eeprom.saveBool(10, true); // Simpan nilai boolean true di alamat 10
+eeprom.saveFloat(12, 3.14f); // Simpan float di alamat 12
+eeprom.saveString(20, "Hello"); // Simpan string di alamat 20
 
 int numbers[] = {10, 20, 30, 40, 50};
-eeprom.saveIntArray(20, numbers, 5); // Simpan array integer di alamat 20
+eeprom.saveIntArray(40, numbers, 5); // Simpan array integer di alamat 40
+
+uint8_t data[] = {0xAA, 0xBB, 0xCC};
+eeprom.saveBytes(100, data, 3); // Simpan byte array di alamat 100
 ```
 
 ### 3. Membaca Data
 
-Gunakan fungsi `readInt()`, `readBool()`, atau `readIntArray()` untuk membaca data:
+Gunakan fungsi `readInt()`, `readLong()`, `readFloat()`, `readDouble()`, `readChar()`, `readBool()`, `readString()`, `readIntArray()`, atau `readBytes()` untuk membaca data:
 
 ```cpp
 int value = eeprom.readInt(0); // Baca integer dari alamat 0
 bool flag = eeprom.readBool(10); // Baca boolean dari alamat 10
+float fval = eeprom.readFloat(12); // Baca float dari alamat 12
+String str = eeprom.readString(20); // Baca string dari alamat 20
 
 int readNumbers[5];
-eeprom.readIntArray(20, readNumbers, 5); // Baca array dari alamat 20
+eeprom.readIntArray(40, readNumbers, 5); // Baca array dari alamat 40
+
+uint8_t readData[3];
+eeprom.readBytes(100, readData, 3); // Baca byte array dari alamat 100
 ```
 
 ### 4. Contoh Program Lengkap
@@ -93,27 +104,45 @@ void setup() {
     // Menyimpan data
     eeprom.saveInt(0, 1234);
     eeprom.saveBool(10, true);
+    eeprom.saveFloat(12, 3.14f);
+    eeprom.saveString(20, "Hello");
 
     int numbers[] = {10, 20, 30, 40, 50};
-    eeprom.saveIntArray(20, numbers, 5);
+    eeprom.saveIntArray(40, numbers, 5);
+
+    uint8_t data[] = {0xAA, 0xBB, 0xCC};
+    eeprom.saveBytes(100, data, 3);
 
     Serial.println("Data saved!");
 
     // Membaca data
     int value = eeprom.readInt(0);
     bool flag = eeprom.readBool(10);
+    float fval = eeprom.readFloat(12);
+    String str = eeprom.readString(20);
 
     int readNumbers[5];
-    eeprom.readIntArray(20, readNumbers, 5);
+    eeprom.readIntArray(40, readNumbers, 5);
+
+    uint8_t readData[3];
+    eeprom.readBytes(100, readData, 3);
 
     // Menampilkan data yang dibaca
     Serial.println("Data read:");
     Serial.print("value: "); Serial.println(value);
     Serial.print("flag: "); Serial.println(flag);
+    Serial.print("float: "); Serial.println(fval);
+    Serial.print("string: "); Serial.println(str);
 
     Serial.print("numbers: ");
     for (int i = 0; i < 5; i++) {
         Serial.print(readNumbers[i]); Serial.print(" ");
+    }
+    Serial.println();
+
+    Serial.print("bytes: ");
+    for (int i = 0; i < 3; i++) {
+        Serial.print(readData[i], HEX); Serial.print(" ");
     }
     Serial.println();
 }
@@ -126,7 +155,7 @@ void loop() {
 Struktur File
 --------------
 
-```css
+```text
 EEPROMHandler/
 ├── examples/
 │   └── EEPROMHandlerExample/
@@ -136,6 +165,18 @@ EEPROMHandler/
 │   └── EEPROMHandler.h
 ├── library.properties
 ```
+
+Platform yang Didukung
+----------------------
+
+- Semua board Arduino (UNO, Mega, Nano, Leonardo, Micro, dsb)
+- ESP8266, ESP32
+- STM32 (dengan core Arduino)
+- Teensy, Seeeduino, dan board lain yang kompatibel dengan Arduino dan mendukung I2C (`Wire.h`)
+- Semua IC EEPROM seri AT24Cxx (AT24C01, AT24C02, AT24C04, AT24C08, AT24C16, AT24C32, AT24C64, AT24C128, AT24C256, AT24C512, dst)
+
+**Catatan:**  
+Pastikan kapasitas alamat memori yang digunakan sesuai dengan tipe IC EEPROM yang Anda pakai.
 
 Kontribusi
 ------------
