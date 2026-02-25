@@ -3,13 +3,47 @@
 
 #include <Wire.h>
 
+enum class AT24ChipGroup : uint8_t {
+    Small1ByteAddress = 0,
+    Large2ByteAddress = 1
+};
+
+enum class AT24ChipType : uint8_t {
+    AT24C128 = 0,
+    AT24C256 = 1
+};
+
+enum class AT24ConfigSource : uint8_t {
+    Unset = 0,
+    ByChipType = 1,
+    ByChipGroup = 2
+};
+
 class EEPROMHandler {
 private:
     uint8_t deviceAddress;
     int baseAddress;
+    bool chipConfigured;
+    AT24ChipGroup chipGroup;
+    AT24ConfigSource chipConfigSource;
+    uint32_t chipCapacityBytes;
+    uint16_t chipPageSize;
+    uint8_t chipWordAddressBytes;
+    uint8_t chipBankBits;
+
+    bool ensureChipConfigured() const;
+    bool isAccessInRange(int address, int length) const;
+    bool resolvePhysicalAddress(int address, uint8_t &resolvedDeviceAddress, uint16_t &wordAddress, uint8_t &wordAddressLen) const;
+    bool writeRaw(int address, const uint8_t *data, int length);
+    bool readRaw(int address, uint8_t *data, int length);
 
 public:
     EEPROMHandler(uint8_t deviceAddress, int baseAddr = 0x0000);
+
+    bool setChipType(AT24ChipType chip);
+    bool setChipGroup(AT24ChipGroup group, uint32_t capacityBytes, uint16_t pageSize = 0);
+    bool isChipConfigured() const;
+    void clearChipConfig();
 
     void saveInt(int address, int value);
     int readInt(int address);

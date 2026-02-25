@@ -1,4 +1,11 @@
 EEPROMHandler    KEYWORD1
+AT24ChipGroup    KEYWORD1
+AT24ChipType     KEYWORD1
+AT24ConfigSource KEYWORD1
+setChipType      KEYWORD2
+setChipGroup     KEYWORD2
+isChipConfigured KEYWORD2
+clearChipConfig  KEYWORD2
 saveInt          KEYWORD2
 readInt          KEYWORD2
 validateInt      KEYWORD2
